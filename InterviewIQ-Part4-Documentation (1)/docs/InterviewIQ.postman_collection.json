@@ -1,0 +1,272 @@
+{
+  "info": {
+    "name": "InterviewIQ API",
+    "description": "Complete API collection for the InterviewIQ platform. Set the `baseUrl` variable, then run Auth > Login (or Signup) first — the collection auto-saves the access token for all subsequent requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "accessToken", "value": "" },
+    { "key": "interviewId", "value": "" },
+    { "key": "questionId", "value": "" },
+    { "key": "companySlug", "value": "google" },
+    { "key": "resumeId", "value": "" },
+    { "key": "userId", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Signup",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Jane Doe\",\n  \"email\": \"jane@example.com\",\n  \"password\": \"Passw0rd!\",\n  \"confirmPassword\": \"Passw0rd!\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/signup", "host": ["{{baseUrl}}"], "path": ["auth", "signup"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": [
+                "if (pm.response.code === 201) {",
+                "  const data = pm.response.json().data;",
+                "  pm.collectionVariables.set('accessToken', data.accessToken);",
+                "}"
+              ] }
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"jane@example.com\",\n  \"password\": \"Passw0rd!\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": [
+                "if (pm.response.code === 200) {",
+                "  const data = pm.response.json().data;",
+                "  pm.collectionVariables.set('accessToken', data.accessToken);",
+                "}"
+              ] }
+            }
+          ]
+        },
+        {
+          "name": "Get Current User",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/auth/me", "host": ["{{baseUrl}}"], "path": ["auth", "me"] } }
+        },
+        {
+          "name": "Forgot Password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"jane@example.com\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/forgot-password", "host": ["{{baseUrl}}"], "path": ["auth", "forgot-password"] }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": { "method": "POST", "url": { "raw": "{{baseUrl}}/auth/logout", "host": ["{{baseUrl}}"], "path": ["auth", "logout"] } }
+        }
+      ]
+    },
+    {
+      "name": "Companies",
+      "item": [
+        {
+          "name": "List Companies",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/companies?page=1&limit=12", "host": ["{{baseUrl}}"], "path": ["companies"], "query": [{ "key": "page", "value": "1" }, { "key": "limit", "value": "12" }] } }
+        },
+        {
+          "name": "Get Company by Slug",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/companies/{{companySlug}}", "host": ["{{baseUrl}}"], "path": ["companies", "{{companySlug}}"] } }
+        },
+        {
+          "name": "Get Company Questions",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/companies/{{companySlug}}/questions", "host": ["{{baseUrl}}"], "path": ["companies", "{{companySlug}}", "questions"] } }
+        }
+      ]
+    },
+    {
+      "name": "Interviews",
+      "item": [
+        {
+          "name": "Get Daily Challenge",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/interviews/daily-challenge", "host": ["{{baseUrl}}"], "path": ["interviews", "daily-challenge"] } }
+        },
+        {
+          "name": "Start Interview",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"type\": \"HR\",\n  \"numQuestions\": 5\n}" },
+            "url": { "raw": "{{baseUrl}}/interviews/start", "host": ["{{baseUrl}}"], "path": ["interviews", "start"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": [
+                "if (pm.response.code === 201) {",
+                "  const data = pm.response.json().data;",
+                "  pm.collectionVariables.set('interviewId', data.interview._id);",
+                "  if (data.questions.length) pm.collectionVariables.set('questionId', data.questions[0]._id);",
+                "}"
+              ] }
+            }
+          ]
+        },
+        {
+          "name": "Get Interview by ID",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/interviews/{{interviewId}}", "host": ["{{baseUrl}}"], "path": ["interviews", "{{interviewId}}"] } }
+        },
+        {
+          "name": "Submit Answer",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "transcript", "value": "I have three years of experience building web applications with React and Node.js.", "type": "text" },
+                { "key": "durationSeconds", "value": "45", "type": "text" },
+                { "key": "audio", "type": "file", "src": "" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/interviews/{{interviewId}}/answer/{{questionId}}", "host": ["{{baseUrl}}"], "path": ["interviews", "{{interviewId}}", "answer", "{{questionId}}"] }
+          }
+        },
+        {
+          "name": "Skip Question",
+          "request": { "method": "POST", "url": { "raw": "{{baseUrl}}/interviews/{{interviewId}}/skip/{{questionId}}", "host": ["{{baseUrl}}"], "path": ["interviews", "{{interviewId}}", "skip", "{{questionId}}"] } }
+        },
+        {
+          "name": "Complete Interview",
+          "request": { "method": "POST", "url": { "raw": "{{baseUrl}}/interviews/{{interviewId}}/complete", "host": ["{{baseUrl}}"], "path": ["interviews", "{{interviewId}}", "complete"] } }
+        },
+        {
+          "name": "Get Interview History",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/interviews?page=1&limit=10", "host": ["{{baseUrl}}"], "path": ["interviews"], "query": [{ "key": "page", "value": "1" }, { "key": "limit", "value": "10" }] } }
+        }
+      ]
+    },
+    {
+      "name": "Resume",
+      "item": [
+        {
+          "name": "Upload Resume",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "resume", "type": "file", "src": "" },
+                { "key": "targetRole", "value": "Software Engineer", "type": "text" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/resume/upload", "host": ["{{baseUrl}}"], "path": ["resume", "upload"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": [
+                "if (pm.response.code === 201) {",
+                "  pm.collectionVariables.set('resumeId', pm.response.json().data.resume._id);",
+                "}"
+              ] }
+            }
+          ]
+        },
+        {
+          "name": "Get Latest Resume",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/resume/latest", "host": ["{{baseUrl}}"], "path": ["resume", "latest"] } }
+        },
+        {
+          "name": "Get Resume History",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/resume", "host": ["{{baseUrl}}"], "path": ["resume"] } }
+        },
+        {
+          "name": "Delete Resume",
+          "request": { "method": "DELETE", "url": { "raw": "{{baseUrl}}/resume/{{resumeId}}", "host": ["{{baseUrl}}"], "path": ["resume", "{{resumeId}}"] } }
+        }
+      ]
+    },
+    {
+      "name": "Analytics",
+      "item": [
+        { "name": "Dashboard Summary", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/analytics/dashboard", "host": ["{{baseUrl}}"], "path": ["analytics", "dashboard"] } } },
+        { "name": "Progress Chart", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/analytics/progress?period=daily&days=30", "host": ["{{baseUrl}}"], "path": ["analytics", "progress"], "query": [{ "key": "period", "value": "daily" }, { "key": "days", "value": "30" }] } } },
+        { "name": "Topic Performance", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/analytics/topics", "host": ["{{baseUrl}}"], "path": ["analytics", "topics"] } } },
+        { "name": "Company Performance", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/analytics/companies", "host": ["{{baseUrl}}"], "path": ["analytics", "companies"] } } },
+        { "name": "Leaderboard", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/analytics/leaderboard?page=1&limit=20", "host": ["{{baseUrl}}"], "path": ["analytics", "leaderboard"], "query": [{ "key": "page", "value": "1" }, { "key": "limit", "value": "20" }] } } }
+      ]
+    },
+    {
+      "name": "Badges",
+      "item": [
+        { "name": "Badge Catalog", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/badges", "host": ["{{baseUrl}}"], "path": ["badges"] } } },
+        { "name": "My Achievements", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/badges/my", "host": ["{{baseUrl}}"], "path": ["badges", "my"] } } }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        { "name": "List Notifications", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/notifications", "host": ["{{baseUrl}}"], "path": ["notifications"] } } },
+        { "name": "Unread Count", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/notifications/unread-count", "host": ["{{baseUrl}}"], "path": ["notifications", "unread-count"] } } },
+        { "name": "Mark All Read", "request": { "method": "PATCH", "url": { "raw": "{{baseUrl}}/notifications/read-all", "host": ["{{baseUrl}}"], "path": ["notifications", "read-all"] } } }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        { "name": "Get My Profile", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/users/profile", "host": ["{{baseUrl}}"], "path": ["users", "profile"] } } },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Jane Doe\",\n  \"profile\": { \"bio\": \"Aspiring backend engineer\", \"targetRole\": \"SDE-1\" }\n}" },
+            "url": { "raw": "{{baseUrl}}/users/profile", "host": ["{{baseUrl}}"], "path": ["users", "profile"] }
+          }
+        },
+        {
+          "name": "Update Preferences",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"darkMode\": true,\n  \"emailNotifications\": false\n}" },
+            "url": { "raw": "{{baseUrl}}/users/preferences", "host": ["{{baseUrl}}"], "path": ["users", "preferences"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        { "name": "Admin Dashboard", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/admin/dashboard", "host": ["{{baseUrl}}"], "path": ["admin", "dashboard"] } } },
+        { "name": "Platform Reports", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/admin/reports", "host": ["{{baseUrl}}"], "path": ["admin", "reports"] } } },
+        { "name": "List Users", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/admin/users?page=1&limit=20", "host": ["{{baseUrl}}"], "path": ["admin", "users"], "query": [{ "key": "page", "value": "1" }, { "key": "limit", "value": "20" }] } } },
+        { "name": "Block User", "request": { "method": "PATCH", "url": { "raw": "{{baseUrl}}/admin/users/{{userId}}/block", "host": ["{{baseUrl}}"], "path": ["admin", "users", "{{userId}}", "block"] } } },
+        { "name": "Unblock User", "request": { "method": "PATCH", "url": { "raw": "{{baseUrl}}/admin/users/{{userId}}/unblock", "host": ["{{baseUrl}}"], "path": ["admin", "users", "{{userId}}", "unblock"] } } },
+        {
+          "name": "Create Question",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"text\": \"Explain the CAP theorem.\",\n  \"category\": \"Technical\",\n  \"topic\": \"Distributed Systems\",\n  \"difficulty\": \"Hard\",\n  \"expectedDurationSeconds\": 180\n}" },
+            "url": { "raw": "{{baseUrl}}/admin/questions", "host": ["{{baseUrl}}"], "path": ["admin", "questions"] }
+          }
+        },
+        { "name": "List Questions (Admin)", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/admin/questions?page=1&limit=20", "host": ["{{baseUrl}}"], "path": ["admin", "questions"], "query": [{ "key": "page", "value": "1" }, { "key": "limit", "value": "20" }] } } }
+      ]
+    }
+  ]
+}
